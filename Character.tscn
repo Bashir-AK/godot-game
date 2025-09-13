@@ -1,12 +1,16 @@
-[gd_scene load_steps=24 format=3 uid="uid://bivthbefgmx7j"]
+[gd_scene load_steps=25 format=3 uid="uid://bivthbefgmx7j"]
 
 [ext_resource type="Script" uid="uid://qb6yta8048rn" path="res://character.gd" id="1_7ig0a"]
 [ext_resource type="Texture2D" uid="uid://sxl4qaedltwy" path="res://spritesheets/player-idle.png" id="2_7ig0a"]
 [ext_resource type="Texture2D" uid="uid://3u27sv2yjmbb" path="res://spritesheets/player-jump.png" id="3_atbvg"]
 [ext_resource type="Texture2D" uid="uid://crd4u02vul5ns" path="res://spritesheets/payer-run.png" id="3_lcuhw"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_7ig0a"]
-size = Vector2(98, 115)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_atbvg"]
+size = Vector2(98, 23)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_atbvg"]
+radius = 12.0
+height = 26.4
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_atbvg"]
 atlas = ExtResource("3_atbvg")
@@ -180,9 +184,17 @@ collision_layer = 2
 collision_mask = 2
 script = ExtResource("1_7ig0a")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="Area2D" type="Area2D" parent="."]
 position = Vector2(-10, 22.5)
-shape = SubResource("RectangleShape2D_7ig0a")
+
+[node name="floor_collision" type="CollisionShape2D" parent="Area2D"]
+position = Vector2(10, 55.5)
+shape = SubResource("RectangleShape2D_atbvg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-1, 15)
+scale = Vector2(5, 5)
+shape = SubResource("CapsuleShape2D_atbvg")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 offset = Vector2(0, -900)
@@ -200,16 +212,6 @@ libraries = {
 &"": SubResource("AnimationLibrary_o6gdn")
 }
 
-[node name="right_leg" type="RayCast2D" parent="."]
-position = Vector2(40, 80)
-target_position = Vector2(0, 8)
-hit_from_inside = true
-
-[node name="left_leg" type="RayCast2D" parent="."]
-position = Vector2(-60, 80)
-target_position = Vector2(0, 8)
-hit_from_inside = true
-
 [node name="Label" type="Label" parent="."]
 offset_left = 100.0
 offset_top = -100.0
@@ -218,3 +220,5 @@ offset_bottom = -77.0
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]

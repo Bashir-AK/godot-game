@@ -2,14 +2,14 @@ extends RigidBody2D
 
 @onready var _animation_player = $AnimationPlayer
 @onready var speed = 700
-@onready var left_leg = $left_leg
-@onready var right_leg = $right_leg
+@onready var grounded: bool = false
 @onready var move_speed_max = 500
 @onready var jump_speed = 800
 func _init() -> void:
+	contact_monitor = true
+	max_contacts_reported = 4
+	set_continuous_collision_detection_mode(CCDMode.CCD_MODE_CAST_RAY)
 	lock_rotation = true
-	
-	
 
 func check_death():
 	$Label.text = "DEATH COUNT:" + str(Points.death_score)
@@ -20,16 +20,13 @@ func check_death():
 		self.position.y = -200
 		var points = Points.death_score
 		$Label.text = "DEATH COUNT:" + str(points)
-		get_tree().change_scene_to_file("res://main_menu.tscn")
+		get_tree().change_scene_to_file("res://main_menu.tscn")		
 	#BOLAY UI BLEASE
 
 
-	
-
 func _process(delta: float) -> void:
 	check_death()
-
-	if not (left_leg.is_colliding() or right_leg.is_colliding()):
+	if not grounded:
 		if 0 > self.linear_velocity.y:
 			$AnimatedSprite2D.play("jump")
 		else: 
@@ -48,5 +45,32 @@ func _process(delta: float) -> void:
 		$AnimatedSprite2D.flip_h = true
 		if self.linear_velocity.x > -move_speed_max:
 			apply_central_force(Vector2(-speed,0))
-	if Input.is_action_just_pressed("Up") and (left_leg.is_colliding() or right_leg.is_colliding()):
+	if Input.is_action_just_pressed("Up") and grounded:
+		grounded = false
 		apply_central_impulse(Vector2(0,-jump_speed))
+
+
+#func get_clicked_tile_power():
+	#
+	#if data:
+		#return data.get_custom_data("power")
+	#else:
+		#return 0
+
+
+#func _physics_process(delta: float) -> void:
+func _on_area_2d_body_entered(body: Node2D) -> void:
+	print("hel")
+	if body is TileMapLayer:
+		
+		var collided_cell = body.local_to_map(body.to_local(position))
+		var data = body.get_cell_tile_data(collided_cell)
+		print(position)
+		print(collided_cell)
+		if data:
+			print("data found")
+			print(data.get_custom_data("kos_abok"))
+		else:
+			print("data not found")
+	grounded = true
+	pass # Replace with function body.
